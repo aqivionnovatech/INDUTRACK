@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#171721" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="InduTrack Skensa" />
+  <title>InduTrack Skensa</title>
+  <meta name="description" content="InduTrack SKENSA — Sistem profesional untuk monitoring dan pelaporan sarana prasarana sekolah secara real-time." />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="msapplication-tap-highlight" content="no" />
+  
+  <link rel="manifest" href="manifest.json" />
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><text x='50' y='72' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-weight='500' font-size='58' fill='%235266eb'>IS</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><text x='50' y='72' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-weight='500' font-size='58' fill='%235266eb'>IS</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div id="pull-refresh" class="pull-refresh" aria-hidden="true">
+    <div class="pull-refresh-spinner"></div>
+    <span>Memperbarui...</span>
+  </div>
+
+  <div id="notif-popup" class="notif-popup hidden" role="alert" aria-live="assertive">
+    <div class="notif-body">
+      <strong id="notif-title">Laporan dari siswa!</strong>
+      <p id="notif-message">Detail laporan...</p>
+    </div>
+    <button id="notif-close" class="notif-close" aria-label="Tutup notifikasi">&times;</button>
+    <div class="notif-progress"></div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-container">
+      <div class="login-header">
+        <div class="login-brand">
+          <h1 class="login-brand-wordmark">InduTrack <span>Skensa</span></h1>
+          <p class="login-brand-subtitle">Sistem Monitoring &amp; Pelaporan Sarana Prasarana</p>
+        </div>
+      </div>
+
+      <div class="login-panel">
+        <div class="login-tabs">
+          <button class="login-tab active tab-siswa" data-login-tab="siswa">
+            <span class="tab-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+              </svg>
+            </span>
+            <span class="tab-text">
+              <strong>SISWA</strong>
+              <small>Login dengan NIS/NISN</small>
+            </span>
+          </button>
+          <button class="login-tab tab-teknisi" data-login-tab="teknisi">
+            <span class="tab-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+              </svg>
+            </span>
+            <span class="tab-text">
+              <strong>TEKNISI</strong>
+              <small>Menangani &amp; Menyelesaikan Laporan</small>
+            </span>
+          </button>
+          <button class="login-tab tab-umum" data-login-tab="umum">
+            <span class="tab-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+              </svg>
+            </span>
+            <span class="tab-text">
+              <strong>UMUM</strong>
+              <small>Pelaporan Tanpa Login</small>
+            </span>
+          </button>
+        </div>
+
+        <!-- Login Siswa -->
+        <div class="login-form-section active" id="login-siswa">
+          <div class="role-info role-info-siswa">
+            <div class="role-info-icon">🎓</div>
+            <div class="role-info-text">
+              <strong>Akses Siswa</strong>
+              <p>Hanya bisa mengirim laporan kerusakan fasilitas sekolah. Gunakan NIS/NISN untuk verifikasi.</p>
+            </div>
+          </div>
+          <form id="login-siswa-form" novalidate>
+            <div class="form-group">
+              <label for="login-nisn">NIS / NISN <span class="req">*</span></label>
+              <input type="text" id="login-nisn" placeholder="Contoh: 12345678 / 0081234567" required autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label for="login-nama-siswa">Nama Lengkap Siswa <span class="req">*</span></label>
+              <input type="text" id="login-nama-siswa" placeholder="Sesuai dengan data di sekolah" required autocomplete="name" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-login-siswa">Masuk Sebagai Siswa</button>
+          </form>
+        </div>
+
+        <!-- Login Teknisi -->
+        <div class="login-form-section" id="login-teknisi">
+          <div class="role-info role-info-teknisi">
+            <div class="role-info-icon">🔧</div>
+            <div class="role-info-text">
+              <strong>Akses Teknisi</strong>
+              <p>Hanya teknisi yang berwenang untuk memproses, menangani, dan menyelesaikan laporan kerusakan.</p>
+            </div>
+          </div>
+          <form id="login-teknisi-form" novalidate>
+            <div class="form-group">
+              <label for="login-teknisi-id">ID Teknisi / Username <span class="req">*</span></label>
+              <input type="text" id="login-teknisi-id" placeholder="Masukkan ID Teknisi" required autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="login-teknisi-nama">Nama Lengkap Teknisi <span class="req">*</span></label>
+              <input type="text" id="login-teknisi-nama" placeholder="Nama petugas/teknisi yang bertugas" required autocomplete="name" />
+            </div>
+            <button type="submit" class="btn btn-block btn-login-teknisi">Masuk Sebagai Teknisi</button>
+          </form>
+        </div>
+
+        <!-- Pelaporan Umum (Tanpa Login) -->
+        <div class="login-form-section" id="login-umum">
+          <div class="role-info role-info-umum">
+            <div class="role-info-icon">📝</div>
+            <div class="role-info-text">
+              <strong>Pelaporan Umum</strong>
+              <p>Dapat digunakan oleh guru, staf, atau tamu untuk melaporkan kerusakan tanpa perlu login.</p>
+            </div>
+          </div>
+          <p class="login-info-note">Laporan akan tercatat dengan status pelapor <strong>"Umum"</strong>. Untuk pelaporan lebih aman, disarankan login sebagai Siswa.</p>
+          <button type="button" id="btn-lapor-tanpa-login" class="btn btn-ghost btn-block btn-login-umum">Lanjut Tanpa Login</button>
+        </div>
+      </div>
+
+      <div class="login-footer">
+        <small>Data siswa dan teknisi akan tersimpan lokal untuk keamanan</small>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header" id="app-header" style="display: none;">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-text">
+          <h1 class="brand-wordmark">InduTrack <span>Skensa</span></h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="user-info">
+          <span class="user-role" id="user-role"></span>
+          <span class="user-name" id="user-name"></span>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" title="Keluar">Keluar</button>
+        <div class="header-clock">
+          <span class="clock" id="live-clock">--:--</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="main-container" style="display: none;">
+
+    <section class="summary-grid" aria-label="Ringkasan Laporan Fasilitas">
+      <article class="summary-card total" data-section="dashboard">
+        <div class="summary-info">
+          <h2 id="stat-total">0</h2>
+          <p>Total Laporan</p>
+        </div>
+      </article>
+
+      <article class="summary-card pending" data-section="dashboard">
+        <div class="summary-info">
+          <h2 id="stat-pending">0</h2>
+          <p>Menunggu</p>
+        </div>
+      </article>
+
+      <article class="summary-card progress" data-section="dashboard">
+        <div class="summary-info">
+          <h2 id="stat-progress">0</h2>
+          <p>Diproses</p>
+        </div>
+      </article>
+
+      <article class="summary-card done" data-section="dashboard">
+        <div class="summary-info">
+          <h2 id="stat-done">0</h2>
+          <p>Selesai</p>
+        </div>
+      </article>
+    </section>
+
+  
+    <section class="legend-bar" aria-label="Keterangan Status">
+      <span class="legend-item legend-critical"><span class="dot dot-red"></span> Segera di tindak</span>
+      <span class="legend-item legend-warning"><span class="dot dot-yellow"></span> Perlu Perbaikan</span>
+      <span class="legend-item legend-ok"><span class="dot dot-green"></span> Baik</span>
+    </section>
+
+    <section class="panel form-panel" id="section-form" aria-label="Form Pelaporan Kerusakan">
+      <div class="panel-header">
+        <h3 class="panel-title">Form Pelaporan Kerusakan</h3>
+        <p class="panel-subtitle">Isi data berikut untuk melaporkan kerusakan fasilitas</p>
+      </div>
+
+      <form id="report-form" novalidate>
+        <div class="form-group">
+          <label for="facility-name">Nama / Jenis Fasilitas <span class="req">*</span></label>
+          <input
+            type="text"
+            id="facility-name"
+            placeholder="cth: Proyektor Ruang 10"
+            required
+            maxlength="60"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="facility-location">Lokasi <span class="req">*</span></label>
+            <select id="facility-location" required>
+              <option value="">— Pilih —</option>
+              <option value="Ruang Kelas">Ruang Kelas</option>
+              <option value="Laboratorium">Laboratorium</option>
+              <option value="Toilet">Toilet</option>
+              <option value="Lapangan">Lapangan</option>
+              <option value="Perpustakaan">Perpustakaan</option>
+              <option value="Kantin">Kantin</option>
+              <option value="Ruang Guru">Ruang Guru</option>
+              <option value="Halaman Sekolah">Halaman Sekolah</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="urgency">Urgensi <span class="req">*</span></label>
+            <select id="urgency" required>
+              <option value="">— Pilih —</option>
+              <option value="rendah">Rendah</option>
+              <option value="sedang">Sedang</option>
+              <option value="tinggi">Tinggi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reporter-type">Pelapor <span class="req">*</span></label>
+            <select id="reporter-type" required>
+              <option value="">— Pilih —</option>
+              <option value="Guru">Guru</option>
+              <option value="Siswa">Siswa</option>
+              <option value="Staf">Staf</option>
+              <option value="Umum">Umum</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reporter-name">Nama Pelapor <span class="req">*</span></label>
+            <input type="text" id="reporter-name" placeholder="Nama Anda" required maxlength="60" autocomplete="name" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Deskripsi Kerusakan <span class="req">*</span></label>
+          <textarea
+            id="description"
+            rows="3"
+            placeholder="Jelaskan kerusakan secara detail..."
+            required
+            maxlength="500"
+          ></textarea>
+          <div class="textarea-footer">
+            <span class="char-counter" id="desc-counter">0/500</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-submit">
+          Kirim Laporan
+        </button>
+      </form>
+    </section>
+
+    <section class="panel table-panel" id="section-monitor" aria-label="Monitoring &amp; Penanganan Sarpras">
+      <div class="panel-header table-head">
+        <div>
+          <h3 class="panel-title">Monitoring Laporan</h3>
+          <p class="panel-subtitle">Daftar laporan kerusakan fasilitas</p>
+        </div>
+        <button id="simulate-btn" class="btn btn-ghost btn-sm" title="Simulasi laporan masuk">
+          Simulasi
+        </button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-item">
+          <label for="filter-location">Lokasi</label>
+          <select id="filter-location">
+            <option value="semua">Semua</option>
+            <option value="Ruang Kelas">Ruang Kelas</option>
+            <option value="Laboratorium">Laboratorium</option>
+            <option value="Toilet">Toilet</option>
+            <option value="Lapangan">Lapangan</option>
+            <option value="Perpustakaan">Perpustakaan</option>
+            <option value="Kantin">Kantin</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="filter-status">Status</label>
+          <select id="filter-status">
+            <option value="semua">Semua</option>
+            <option value="baru">Menunggu</option>
+            <option value="proses">Diproses</option>
+            <option value="selesai">Selesai</option>
+          </select>
+        </div>
+        <div class="filter-result" id="filter-count">0 laporan</div>
+      </div>
+
+      <div class="table-wrap desktop-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Fasilitas</th>
+              <th>Lokasi</th>
+              <th>Pelapor</th>
+              <th>Urgensi</th>
+              <th>Status</th>
+              <th>Teknisi</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ticket-tbody">
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Kartu (mobile) -->
+      <div id="ticket-cards" class="card-list mobile-cards">
+      </div>
+    </section>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>InduTrack SKENSA © 2026</span>
+      <span class="footer-badge">Sistem Pelaporan Sarana Prasarana</span>
+    </div>
+  </footer>
+  </main>
+
+  <button id="fab-button" class="fab-button" aria-label="Buat Laporan Baru" title="Buat Laporan Baru">
+    <span class="fab-icon">+</span>
+  </button>
+  
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi Utama" style="display: none;">
+    <button class="nav-item active" data-target="dashboard" aria-label="Dashboard">
+      <span class="nav-label">Beranda</span>
+    </button>
+    <button class="nav-item" data-target="form" aria-label="Form Laporan">
+      <span class="nav-label">Lapor</span>
+    </button>
+    <button class="nav-item" data-target="monitor" aria-label="Monitoring">
+      <span class="nav-label">Monitor</span>
+    </button>
+  </nav>
+
+  <script src="script.js"></script>
+</body>
+</html>

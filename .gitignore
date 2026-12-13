@@ -1,0 +1,23 @@
+node_modules/
+
+# Data lokal dan rahasia jangan pernah masuk repo publik
+data/
+uploads/
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+.session-secret
+
+# Berkas pribadi / editor / log
+*.log
+.env.local
+.env.production
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

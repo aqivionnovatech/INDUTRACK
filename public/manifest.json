@@ -1,0 +1,28 @@
+{
+  "name": "InduTrack — Panel Siswa",
+  "short_name": "InduTrack",
+  "description": "Pantau kondisi sarana sekolah dan lacak laporan kerusakan dari panel siswa InduTrack.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#171721",
+  "theme_color": "#171721",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%23171721'/><rect x='58' y='50' width='76' height='14' rx='7' fill='%239cb4e8'/><rect x='58' y='82' width='56' height='14' rx='7' fill='%235266eb'/><rect x='58' y='114' width='68' height='14' rx='7' fill='%236f7fae'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23171721'/><rect x='154' y='132' width='204' height='38' rx='19' fill='%239cb4e8'/><rect x='154' y='218' width='150' height='38' rx='19' fill='%235266eb'/><rect x='154' y='304' width='182' height='38' rx='19' fill='%236f7fae'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "productivity"],
+  "prefer_related_applications": false
+}
